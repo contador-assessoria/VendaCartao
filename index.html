@@ -1,0 +1,1011 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulador de Vendas no Cartão de Crédito</title>
+    <style>
+        :root {
+            --primary-color: #4CAF50;
+            --primary-hover: #45a049;
+            --secondary-color: #2196F3;
+            --danger-color: #f44336;
+            --warning-color: #ff9800;
+            --success-color: #4CAF50;
+            --background-color: #f4f4f4;
+            --card-background: #ffffff;
+            --text-color: #333;
+            --border-color: #ddd;
+            --shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: var(--background-color);
+            color: var(--text-color);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 30px;
+            background-color: var(--card-background);
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        h1 {
+            color: var(--primary-color);
+            margin: 0 0 10px 0;
+            font-size: 2.2em;
+        }
+
+        .subtitle {
+            color: #666;
+            font-style: italic;
+            margin-bottom: 10px;
+        }
+
+        .author {
+            text-align: right;
+            color: #888;
+            font-size: 0.9em;
+            margin: 0;
+        }
+
+        .form-section {
+            background: #f9f9f9;
+            padding: 25px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            border-left: 4px solid var(--primary-color);
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        label {
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: var(--text-color);
+        }
+
+        .required::after {
+            content: " *";
+            color: var(--danger-color);
+            font-weight: bold;
+        }
+
+        input {
+            padding: 12px 15px;
+            font-size: 1rem;
+            border: 2px solid var(--border-color);
+            border-radius: 6px;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(76, 175, 80, 0.1);
+        }
+
+        input.error {
+            border-color: var(--danger-color);
+            background-color: #fff5f5;
+        }
+
+        .error-message {
+            color: var(--danger-color);
+            font-size: 0.8em;
+            margin-top: 5px;
+            display: none;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 12px 30px;
+            font-size: 1rem;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            min-width: 120px;
+        }
+
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--primary-hover);
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background-color: #6c757d;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background-color: #5a6268;
+            transform: translateY(-2px);
+        }
+
+        .btn-info {
+            background-color: var(--secondary-color);
+            color: white;
+        }
+
+        .btn-info:hover {
+            background-color: #1976D2;
+            transform: translateY(-2px);
+        }
+
+        .results-container {
+            display: none;
+            margin-top: 30px;
+        }
+
+        .results-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .scenario-card {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: var(--shadow);
+            border-left: 5px solid;
+        }
+
+        .scenario-client {
+            border-left-color: var(--danger-color);
+        }
+
+        .scenario-vendor {
+            border-left-color: var(--success-color);
+        }
+
+        .scenario-title {
+            font-size: 1.3em;
+            font-weight: bold;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .scenario-client .scenario-title {
+            color: var(--danger-color);
+        }
+
+        .scenario-vendor .scenario-title {
+            color: var(--success-color);
+        }
+
+        .result-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+
+        .result-table th,
+        .result-table td {
+            padding: 8px 12px;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .result-table th {
+            background-color: #f8f9fa;
+            font-weight: 600;
+        }
+
+        .highlight-value {
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+
+        .comparison-section {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 8px;
+            margin: 25px 0;
+        }
+
+        .comparison-title {
+            font-size: 1.4em;
+            font-weight: bold;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .comparison-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .comparison-item {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            border-radius: 6px;
+            text-align: center;
+        }
+
+        .best-option {
+            background: rgba(76, 175, 80, 0.2);
+            border: 2px solid rgba(76, 175, 80, 0.5);
+        }
+
+        .calculation-steps {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 8px;
+            margin-top: 25px;
+            border-left: 4px solid var(--secondary-color);
+        }
+
+        .calculation-steps h3 {
+            color: var(--secondary-color);
+            margin-top: 0;
+        }
+
+        .step-group {
+            margin-bottom: 20px;
+            padding: 15px;
+            background: white;
+            border-radius: 6px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        .step-title {
+            font-weight: bold;
+            color: var(--text-color);
+            margin-bottom: 10px;
+            font-size: 1.1em;
+        }
+
+        .step-content {
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+            line-height: 1.8;
+            color: #555;
+        }
+
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 20px;
+            border-radius: 6px;
+            color: white;
+            font-weight: 600;
+            z-index: 1000;
+            opacity: 0;
+            transform: translateX(100%);
+            transition: all 0.3s ease;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .toast.success {
+            background-color: var(--success-color);
+        }
+
+        .toast.error {
+            background-color: var(--danger-color);
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid var(--primary-color);
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Responsividade */
+        @media (max-width: 768px) {
+            .container {
+                margin: 10px;
+                padding: 20px;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .results-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .comparison-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .button-group {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            button {
+                width: 100%;
+                max-width: 300px;
+            }
+
+            h1 {
+                font-size: 1.8em;
+            }
+        }
+
+        @media (max-width: 480px) {
+            body {
+                padding: 10px;
+            }
+
+            .container {
+                padding: 15px;
+            }
+
+            .form-section {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header Section -->
+        <div class="header">
+            <h1>💳 Simulador de Vendas no Cartão</h1>
+            <p class="subtitle">Calcule e compare cenários de pagamento parcelado</p>
+            <p class="author">Criado por João Filipe Miola</p>
+        </div>
+
+        <!-- Form Section -->
+        <div class="form-section">
+            <form id="calculator-form">
+                <div class="form-grid">
+                    <div class="input-group">
+                        <label for="product-value" class="required">Valor do Produto</label>
+                        <input type="number" id="product-value" step="0.01" min="0.01" placeholder="Ex: 1000.00" required>
+                        <div class="error-message" id="product-value-error">Por favor, insira um valor válido maior que zero</div>
+                    </div>
+                    
+                    <div class="input-group">
+                        <label for="interest-rate" class="required">Taxa de Juros (%)</label>
+                        <input type="number" id="interest-rate" step="0.01" min="0" placeholder="Ex: 2.50" required>
+                        <div class="error-message" id="interest-rate-error">Por favor, insira uma taxa válida (0 ou maior)</div>
+                    </div>
+                    
+                    <div class="input-group">
+                        <label for="installments" class="required">Número de Parcelas</label>
+                        <input type="number" id="installments" min="1" max="36" placeholder="Ex: 12" required>
+                        <div class="error-message" id="installments-error">Por favor, insira um número de parcelas entre 1 e 36</div>
+                    </div>
+                </div>
+                
+                <div class="button-group">
+                    <button type="button" class="btn-primary" onclick="calculate()">
+                        🧮 Calcular Cenários
+                    </button>
+                    <button type="button" class="btn-secondary" onclick="clearForm()">
+                        🗑️ Limpar Formulário
+                    </button>
+                    <button type="button" class="btn-info" onclick="fillExample()">
+                        💡 Exemplo
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Loading Animation -->
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p>Calculando cenários...</p>
+        </div>
+
+        <!-- Results Container -->
+        <div class="results-container" id="results-container">
+            <!-- Scenario Comparison Cards -->
+            <div class="results-grid">
+                <div class="scenario-card scenario-client">
+                    <div class="scenario-title">
+                        🛒 Cliente Paga a Taxa
+                        <span id="client-badge" style="display: none; background: #4CAF50; color: white; padding: 2px 8px; border-radius: 12px; font-size: 0.7em;">MELHOR PARA VOCÊ</span>
+                    </div>
+                    <table class="result-table">
+                        <tr><th>Item</th><th>Valor</th></tr>
+                        <tr><td>Valor do Produto</td><td id="client-product-value">-</td></tr>
+                        <tr><td>Taxa de Juros</td><td id="client-interest-rate">-</td></tr>
+                        <tr><td>Número de Parcelas</td><td id="client-installments">-</td></tr>
+                        <tr><td><strong>Você Recebe (Líquido)</strong></td><td class="highlight-value" id="client-liquid-value">-</td></tr>
+                        <tr><td><strong>Cliente Paga (Total)</strong></td><td class="highlight-value" id="client-total-value">-</td></tr>
+                        <tr><td>Valor das Parcelas</td><td id="client-installment-value">-</td></tr>
+                    </table>
+                </div>
+
+                <div class="scenario-card scenario-vendor">
+                    <div class="scenario-title">
+                        🏪 Você Paga a Taxa
+                        <span id="vendor-badge" style="display: none; background: #4CAF50; color: white; padding: 2px 8px; border-radius: 12px; font-size: 0.7em;">MELHOR PARA CLIENTE</span>
+                    </div>
+                    <table class="result-table">
+                        <tr><th>Item</th><th>Valor</th></tr>
+                        <tr><td>Valor do Produto</td><td id="vendor-product-value">-</td></tr>
+                        <tr><td>Taxa de Juros</td><td id="vendor-interest-rate">-</td></tr>
+                        <tr><td>Número de Parcelas</td><td id="vendor-installments">-</td></tr>
+                        <tr><td><strong>Você Recebe (Líquido)</strong></td><td class="highlight-value" id="vendor-liquid-value">-</td></tr>
+                        <tr><td><strong>Cliente Paga (Total)</strong></td><td class="highlight-value" id="vendor-total-value">-</td></tr>
+                        <tr><td>Valor das Parcelas</td><td id="vendor-installment-value">-</td></tr>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Comparison Section -->
+            <div class="comparison-section">
+                <div class="comparison-title">📊 Análise Comparativa</div>
+                <div class="comparison-grid">
+                    <div class="comparison-item">
+                        <h4>💰 Diferença no Recebimento</h4>
+                        <p id="liquid-difference" class="highlight-value">-</p>
+                        <small>Quanto você recebe a mais no cenário "Cliente Paga"</small>
+                    </div>
+                    <div class="comparison-item">
+                        <h4>🏷️ Diferença para o Cliente</h4>
+                        <p id="total-difference" class="highlight-value">-</p>
+                        <small>Quanto o cliente economiza no cenário "Você Paga"</small>
+                    </div>
+                    <div class="comparison-item" id="best-option">
+                        <h4>🎯 Recomendação</h4>
+                        <p id="recommendation" class="highlight-value">-</p>
+                        <small id="recommendation-reason">-</small>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Calculation Steps -->
+            <div class="calculation-steps">
+                <h3>📋 Memória de Cálculo Detalhada</h3>
+                
+                <div class="step-group">
+                    <div class="step-title">🛒 Cenário: Cliente Paga a Taxa</div>
+                    <div class="step-content" id="client-calculation-steps">
+                        <!-- Conteúdo será preenchido via JavaScript -->
+                    </div>
+                </div>
+
+                <div class="step-group">
+                    <div class="step-title">🏪 Cenário: Você Paga a Taxa</div>
+                    <div class="step-content" id="vendor-calculation-steps">
+                        <!-- Conteúdo será preenchido via JavaScript -->
+                    </div>
+                </div>
+
+                <div class="step-group">
+                    <div class="step-title">📊 Fórmulas Utilizadas</div>
+                    <div class="step-content">
+                        <strong>Juros Compostos:</strong><br>
+                        • Montante = Principal × (1 + taxa)^períodos<br>
+                        • Valor Presente = Montante ÷ (1 + taxa)^períodos<br><br>
+                        
+                        <strong>Cenário "Cliente Paga":</strong><br>
+                        • Total Cliente = Valor Produto × (1 + taxa)^parcelas<br>
+                        • Valor Parcela = Total Cliente ÷ número de parcelas<br>
+                        • Você Recebe = Valor do Produto (integral)<br><br>
+                        
+                        <strong>Cenário "Você Paga":</strong><br>
+                        • Cliente Paga = Valor do Produto<br>
+                        • Valor Parcela = Valor Produto ÷ número de parcelas<br>
+                        • Você Recebe = Valor Produto ÷ (1 + taxa)^parcelas
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div id="toast" class="toast"></div>
+
+    <script>
+        // ==========================================
+        // VARIÁVEIS GLOBAIS E CONFIGURAÇÃO
+        // ==========================================
+        
+        let calculationHistory = [];
+        
+        // ==========================================
+        // FUNÇÕES UTILITÁRIAS
+        // ==========================================
+        
+        /**
+         * Formata números como moeda brasileira
+         * @param {number} number - Número a ser formatado
+         * @returns {string} - Número formatado como moeda
+         */
+        function formatCurrency(number) {
+            if (isNaN(number) || number === null || number === undefined) {
+                return 'R$ 0,00';
+            }
+            return number.toLocaleString('pt-BR', { 
+                style: 'currency', 
+                currency: 'BRL',
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            });
+        }
+
+        /**
+         * Formata percentual
+         * @param {number} number - Número a ser formatado
+         * @returns {string} - Número formatado como percentual
+         */
+        function formatPercentage(number) {
+            if (isNaN(number) || number === null || number === undefined) {
+                return '0,00%';
+            }
+            return (number * 100).toFixed(2).replace('.', ',') + '%';
+        }
+
+        /**
+         * Mostra notificação toast
+         * @param {string} message - Mensagem a ser exibida
+         * @param {string} type - Tipo da notificação (success, error)
+         */
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.className = `toast ${type} show`;
+            
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        /**
+         * Valida um campo de entrada
+         * @param {HTMLElement} input - Elemento de entrada
+         * @param {Function} validator - Função de validação
+         * @returns {boolean} - Se o campo é válido
+         */
+        function validateField(input, validator) {
+            const errorElement = document.getElementById(input.id + '-error');
+            const isValid = validator(input.value);
+            
+            if (isValid) {
+                input.classList.remove('error');
+                errorElement.style.display = 'none';
+            } else {
+                input.classList.add('error');
+                errorElement.style.display = 'block';
+            }
+            
+            return isValid;
+        }
+
+        // ==========================================
+        // FUNÇÕES DE VALIDAÇÃO
+        // ==========================================
+        
+        /**
+         * Valida se o valor do produto é válido
+         * @param {string} value - Valor a ser validado
+         * @returns {boolean} - Se o valor é válido
+         */
+        function isValidProductValue(value) {
+            const num = parseFloat(value);
+            return !isNaN(num) && num > 0 && num <= 999999999;
+        }
+
+        /**
+         * Valida se a taxa de juros é válida
+         * @param {string} value - Valor a ser validado
+         * @returns {boolean} - Se o valor é válido
+         */
+        function isValidInterestRate(value) {
+            const num = parseFloat(value);
+            return !isNaN(num) && num >= 0 && num <= 100;
+        }
+
+        /**
+         * Valida se o número de parcelas é válido
+         * @param {string} value - Valor a ser validado
+         * @returns {boolean} - Se o valor é válido
+         */
+        function isValidInstallments(value) {
+            const num = parseInt(value);
+            return !isNaN(num) && num >= 1 && num <= 36;
+        }
+
+        /**
+         * Valida todos os campos do formulário
+         * @returns {boolean} - Se todos os campos são válidos
+         */
+        function validateForm() {
+            const productValue = document.getElementById('product-value');
+            const interestRate = document.getElementById('interest-rate');
+            const installments = document.getElementById('installments');
+
+            const isProductValid = validateField(productValue, isValidProductValue);
+            const isRateValid = validateField(interestRate, isValidInterestRate);
+            const isInstallmentsValid = validateField(installments, isValidInstallments);
+
+            return isProductValid && isRateValid && isInstallmentsValid;
+        }
+
+        // ==========================================
+        // FUNÇÕES DE CÁLCULO
+        // ==========================================
+        
+        /**
+         * Calcula cenários de pagamento
+         * @param {number} productValue - Valor do produto
+         * @param {number} interestRate - Taxa de juros (decimal)
+         * @param {number} installments - Número de parcelas
+         * @returns {Object} - Resultados dos cálculos
+         */
+        function calculateScenarios(productValue, interestRate, installments) {
+            // Cenário 1: Cliente paga a taxa
+            const clientPaysTotal = productValue * Math.pow((1 + interestRate), installments);
+            const clientPaysInstallments = clientPaysTotal / installments;
+            const vendorReceivesClient = productValue; // Valor integral
+
+            // Cenário 2: Vendedor paga a taxa
+            const vendorReceivesVendor = productValue / Math.pow((1 + interestRate), installments);
+            const clientPaysVendor = productValue;
+            const vendorPaysInstallments = clientPaysVendor / installments;
+
+            // Cálculos comparativos
+            const liquidDifference = vendorReceivesClient - vendorReceivesVendor;
+            const totalDifference = clientPaysTotal - clientPaysVendor;
+
+            return {
+                clientScenario: {
+                    vendorReceives: vendorReceivesClient,
+                    clientPaysTotal: clientPaysTotal,
+                    installmentValue: clientPaysInstallments
+                },
+                vendorScenario: {
+                    vendorReceives: vendorReceivesVendor,
+                    clientPaysTotal: clientPaysVendor,
+                    installmentValue: vendorPaysInstallments
+                },
+                comparison: {
+                    liquidDifference: liquidDifference,
+                    totalDifference: totalDifference,
+                    betterForVendor: liquidDifference > 0 ? 'client' : 'vendor',
+                    betterForClient: totalDifference > 0 ? 'vendor' : 'client'
+                }
+            };
+        }
+
+        // ==========================================
+        // FUNÇÕES DE INTERFACE
+        // ==========================================
+        
+        /**
+         * Limpa os resultados anteriores
+         */
+        function clearResults() {
+            document.getElementById('results-container').style.display = 'none';
+        }
+
+        /**
+         * Mostra animação de carregamento
+         */
+        function showLoading() {
+            document.getElementById('loading').style.display = 'block';
+        }
+
+        /**
+         * Esconde animação de carregamento
+         */
+        function hideLoading() {
+            document.getElementById('loading').style.display = 'none';
+        }
+
+        /**
+         * Atualiza a interface com os resultados
+         * @param {number} productValue - Valor do produto
+         * @param {number} interestRate - Taxa de juros
+         * @param {number} installments - Número de parcelas
+         * @param {Object} results - Resultados dos cálculos
+         */
+        function updateResults(productValue, interestRate, installments, results) {
+            // Atualizar cenário cliente
+            document.getElementById('client-product-value').textContent = formatCurrency(productValue);
+            document.getElementById('client-interest-rate').textContent = formatPercentage(interestRate);
+            document.getElementById('client-installments').textContent = installments;
+            document.getElementById('client-liquid-value').textContent = formatCurrency(results.clientScenario.vendorReceives);
+            document.getElementById('client-total-value').textContent = formatCurrency(results.clientScenario.clientPaysTotal);
+            document.getElementById('client-installment-value').textContent = formatCurrency(results.clientScenario.installmentValue);
+
+            // Atualizar cenário vendedor
+            document.getElementById('vendor-product-value').textContent = formatCurrency(productValue);
+            document.getElementById('vendor-interest-rate').textContent = formatPercentage(interestRate);
+            document.getElementById('vendor-installments').textContent = installments;
+            document.getElementById('vendor-liquid-value').textContent = formatCurrency(results.vendorScenario.vendorReceives);
+            document.getElementById('vendor-total-value').textContent = formatCurrency(results.vendorScenario.clientPaysTotal);
+            document.getElementById('vendor-installment-value').textContent = formatCurrency(results.vendorScenario.installmentValue);
+
+            // Atualizar comparação
+            document.getElementById('liquid-difference').textContent = formatCurrency(Math.abs(results.comparison.liquidDifference));
+            document.getElementById('total-difference').textContent = formatCurrency(Math.abs(results.comparison.totalDifference));
+
+            // Badges e recomendações
+            const clientBadge = document.getElementById('client-badge');
+            const vendorBadge = document.getElementById('vendor-badge');
+            const recommendation = document.getElementById('recommendation');
+            const recommendationReason = document.getElementById('recommendation-reason');
+            const bestOption = document.getElementById('best-option');
+
+            // Resetar badges
+            clientBadge.style.display = 'none';
+            vendorBadge.style.display = 'none';
+            bestOption.classList.remove('best-option');
+
+            if (results.comparison.betterForVendor === 'client') {
+                clientBadge.style.display = 'inline';
+                recommendation.textContent = 'Cliente Paga a Taxa';
+                recommendationReason.textContent = `Você recebe ${formatCurrency(results.comparison.liquidDifference)} a mais`;
+                bestOption.classList.add('best-option');
+            } else {
+                vendorBadge.style.display = 'inline';
+                recommendation.textContent = 'Você Paga a Taxa';
+                recommendationReason.textContent = 'Melhor relacionamento com cliente';
+            }
+
+            // Atualizar memória de cálculo
+            updateCalculationSteps(productValue, interestRate, installments, results);
+
+            // Mostrar resultados
+            document.getElementById('results-container').style.display = 'block';
+        }
+
+        /**
+         * Atualiza a memória de cálculo detalhada
+         */
+        function updateCalculationSteps(productValue, interestRate, installments, results) {
+            const factor = Math.pow((1 + interestRate), installments);
+            
+            // Cenário cliente
+            const clientSteps = `
+                1. Vou Receber Líquido = Valor do Produto = ${formatCurrency(productValue)}
+                2. Taxa de Juros = ${formatPercentage(interestRate)}
+                3. Fator de Acréscimo = (1 + ${interestRate.toFixed(6)})^${installments} = ${factor.toFixed(6)}
+                4. Total para o Cliente = ${formatCurrency(productValue)} × ${factor.toFixed(6)} = ${formatCurrency(results.clientScenario.clientPaysTotal)}
+                5. Valor das Parcelas = ${formatCurrency(results.clientScenario.clientPaysTotal)} ÷ ${installments} = ${formatCurrency(results.clientScenario.installmentValue)}
+            `;
+            
+            // Cenário vendedor
+            const vendorSteps = `
+                1. Cliente Paga = Valor do Produto = ${formatCurrency(productValue)}
+                2. Taxa de Juros = ${formatPercentage(interestRate)}
+                3. Fator de Desconto = (1 + ${interestRate.toFixed(6)})^${installments} = ${factor.toFixed(6)}
+                4. Vou Receber Líquido = ${formatCurrency(productValue)} ÷ ${factor.toFixed(6)} = ${formatCurrency(results.vendorScenario.vendorReceives)}
+                5. Valor das Parcelas = ${formatCurrency(productValue)} ÷ ${installments} = ${formatCurrency(results.vendorScenario.installmentValue)}
+            `;
+
+            document.getElementById('client-calculation-steps').innerHTML = clientSteps;
+            document.getElementById('vendor-calculation-steps').innerHTML = vendorSteps;
+        }
+
+        // ==========================================
+        // FUNÇÕES PRINCIPAIS
+        // ==========================================
+        
+        /**
+         * Função principal de cálculo
+         */
+        function calculate() {
+            // Validar formulário
+            if (!validateForm()) {
+                showToast('Por favor, corrija os erros no formulário', 'error');
+                return;
+            }
+
+            // Obter valores do formulário
+            const productValue = parseFloat(document.getElementById("product-value").value);
+            const interestRate = parseFloat(document.getElementById("interest-rate").value) / 100;
+            const installments = parseInt(document.getElementById("installments").value);
+
+            // Limpar resultados anteriores e mostrar loading
+            clearResults();
+            showLoading();
+
+            // Simular processamento (para demonstrar loading)
+            setTimeout(() => {
+                try {
+                    // Calcular cenários
+                    const results = calculateScenarios(productValue, interestRate, installments);
+                    
+                    // Atualizar interface
+                    updateResults(productValue, interestRate, installments, results);
+                    
+                    // Adicionar ao histórico
+                    calculationHistory.push({
+                        timestamp: new Date(),
+                        productValue,
+                        interestRate: interestRate * 100,
+                        installments,
+                        results
+                    });
+
+                    hideLoading();
+                    showToast('Cálculo realizado com sucesso!', 'success');
+                    
+                    // Scroll suave para os resultados
+                    document.getElementById('results-container').scrollIntoView({ 
+                        behavior: 'smooth' 
+                    });
+                    
+                } catch (error) {
+                    hideLoading();
+                    showToast('Erro ao realizar cálculo. Tente novamente.', 'error');
+                    console.error('Erro no cálculo:', error);
+                }
+            }, 500);
+        }
+
+        /**
+         * Limpa o formulário
+         */
+        function clearForm() {
+            document.getElementById('calculator-form').reset();
+            clearResults();
+            
+            // Remover classes de erro
+            document.querySelectorAll('.error').forEach(el => el.classList.remove('error'));
+            document.querySelectorAll('.error-message').forEach(el => el.style.display = 'none');
+            
+            // Focar no primeiro campo
+            document.getElementById('product-value').focus();
+            
+            showToast('Formulário limpo!', 'success');
+        }
+
+        /**
+         * Preenche exemplo no formulário
+         */
+        function fillExample() {
+            document.getElementById('product-value').value = '1000.00';
+            document.getElementById('interest-rate').value = '2.50';
+            document.getElementById('installments').value = '12';
+            
+            showToast('Exemplo preenchido! Clique em "Calcular" para ver os resultados.', 'success');
+        }
+
+        // ==========================================
+        // EVENT LISTENERS E INICIALIZAÇÃO
+        // ==========================================
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            // Auto-foco no primeiro campo
+            document.getElementById('product-value').focus();
+            
+            // Adicionar validação em tempo real
+            document.getElementById('product-value').addEventListener('blur', function() {
+                validateField(this, isValidProductValue);
+            });
+            
+            document.getElementById('interest-rate').addEventListener('blur', function() {
+                validateField(this, isValidInterestRate);
+            });
+            
+            document.getElementById('installments').addEventListener('blur', function() {
+                validateField(this, isValidInstallments);
+            });
+
+            // Permitir Enter para calcular
+            document.getElementById('calculator-form').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    calculate();
+                }
+            });
+
+            // Formatar valores monetários automaticamente
+            document.getElementById('product-value').addEventListener('input', function(e) {
+                // Limitar casas decimais
+                if (this.value.includes('.')) {
+                    const parts = this.value.split('.');
+                    if (parts[1] && parts[1].length > 2) {
+                        this.value = parts[0] + '.' + parts[1].substring(0, 2);
+                    }
+                }
+            });
+
+            console.log('🎉 Simulador de Vendas no Cartão carregado com sucesso!');
+            console.log('📊 Versão atualizada com todas as melhorias implementadas');
+        });
+
+        // ==========================================
+        // FUNÇÕES ADICIONAIS PARA DESENVOLVIMENTO
+        // ==========================================
+        
+        /**
+         * Função para debug - mostra histórico de cálculos
+         */
+        function showHistory() {
+            console.table(calculationHistory);
+        }
+
+        /**
+         * Função para debug - exportar dados
+         */
+        function exportData() {
+            const data = {
+                timestamp: new Date().toISOString(),
+                history: calculationHistory,
+                version: '2.0.0'
+            };
+            
+            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'simulador-vendas-historico.json';
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        // Expor funções globalmente para debug
+        window.showHistory = showHistory;
+        window.exportData = exportData;
+    </script>
+</body>
+</html>
